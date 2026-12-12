@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geladinho Gourmet Da Vó</title>
+    <!-- Carregando Tailwind CSS para estilização responsiva e moderna -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 100%);
+            min-height: 100vh;
+            color: #4a3b3b;
+        }
+        /* Animação suave para novos itens no carrinho e notificações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6 md:p-10">
+
+    <!-- Notificação flutuante (Toast) substituindo o uso de alert() -->
+    <div id="toast" class="fixed top-5 right-5 z-50 hidden bg-[#d63384] text-white px-5 py-3 rounded-xl shadow-lg font-medium text-sm transition-all duration-300">
+        Item adicionado ao carrinho!
+    </div>
+
+    <!-- Container Principal Responsivo -->
+    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Coluna Esquerda: Cardápio de Sabores -->
+        <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl shadow-[0_10px_25px_rgba(214,51,132,0.15)] text-center">
+            <div class="inline-block bg-pink-100 text-[#d63384] text-xs font-bold px-3 py-1 rounded-full mb-3 uppercase tracking-wider">
+                Feito com amor 🍦
+            </div>
+            <h1 class="text-[#d63384] text-2xl sm:text-3xl font-bold mb-2">Geladinho Gourmet Da Vó</h1>    
+            <p class="text-[#6c757d] text-sm sm:text-base mb-6 leading-relaxed">
+                Clique nos sabores abaixo para adicionar ao seu carrinho e fazer seu pedido!
+            </p>
+
+            <!-- Lista de botões gerada dinamicamente via JavaScript -->
+            <div id="menu-sabores" class="flex flex-col gap-3">
+                <!-- Os botões serão inseridos aqui -->
+            </div>  
+        </div>
+
+        <!-- Coluna Direita: Carrinho de Compras -->
+        <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-2xl shadow-[0_10px_25px_rgba(214,51,132,0.15)] lg:sticky lg:top-6">
+            <div class="flex items-center justify-between border-b border-pink-100 pb-4 mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🛒</span>
+                    <h2 class="text-[#d63384] text-xl font-bold">Seu Carrinho</h2>
+                </div>
+                <button 
+                    id="btn-limpar" 
+                    onclick="limparCarrinho()" 
+                    class="hidden text-xs font-semibold text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                    Limpar tudo
+                </button>
+            </div>
+
+            <!-- Estado Vazio do Carrinho -->
+            <div id="carrinho-vazio" class="py-10 text-center text-gray-400">
+                <p class="text-4xl mb-2">🍨</p>
+                <p class="text-sm font-medium text-gray-500">Seu carrinho está vazio.</p>
+                <p class="text-xs mt-1">Escolha um geladinho delicioso ao lado!</p>
+            </div>
+
+            <!-- Lista de Itens Selecionados -->
+            <div id="carrinho-itens" class="flex flex-col gap-3 max-h-[360px] overflow-y-auto pr-1">
+                <!-- Itens do carrinho renderizados dinamicamente -->
+            </div>
+
+            <!-- Rodapé do Carrinho: Total e Botão Finalizar -->
+            <div id="carrinho-rodape" class="hidden border-t border-pink-100 mt-5 pt-4">
+                <div class="flex justify-between items-center mb-1 text-sm text-gray-500">
+                    <span>Quantidade de itens:</span>
+                    <span id="total-itens" class="font-semibold text-gray-700">0</span>
+                </div>
+                <div class="flex justify-between items-center mb-5">
+                    <span class="text-base font-bold text-[#4a3b3b]">Total a Pagar:</span>
+                    <span id="valor-total" class="text-2xl font-extrabold text-[#d63384]">R$ 0,00</span>
+                </div>
+
+                <button 
+                    onclick="finalizarPedido()" 
+                    class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-white font-bold py-3.5 px-5 rounded-xl shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 text-base">
+                    <span>Finalizar Pedido</span>
+                    <span>✅</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Resumo do Pedido Concluído -->
+    <div id="modal-resumo" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl animate-fade-in text-center">
+            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">
+                🎉
+            </div>
+            <h3 class="text-2xl font-bold text-[#d63384] mb-1">Pedido Confirmado!</h3>
+            <p class="text-sm text-gray-500 mb-5">A Vó já vai separar os seus geladinhos gourmet com muito carinho.</p>
+            
+            <!-- Resumo dos itens comprados -->
+            <div class="bg-pink-50/70 rounded-xl p-4 text-left mb-5 border border-pink-100">
+                <p class="text-xs font-bold uppercase tracking-wider text-[#d63384] mb-2">Resumo do Pedido</p>
+                <div id="resumo-lista" class="space-y-1.5 text-sm text-gray-700 max-h-48 overflow-y-auto pr-1">
+                    <!-- Preenchido via JS -->
+                </div>
+                <div class="border-t border-pink-200 mt-3 pt-2.5 flex justify-between items-center font-bold text-base text-[#4a3b3b]">
+                    <span>Total Pago:</span>
+                    <span id="resumo-total" class="text-[#d63384] text-lg">R$ 0,00</span>
+                </div>
+            </div>
+
+            <button 
+                onclick="fecharModalENovoPedido()" 
+                class="w-full bg-[#ff6b81] hover:bg-[#ee5253] text-white font-bold py-3 px-5 rounded-xl shadow-md transition-all cursor-pointer">
+                Fazer Novo Pedido
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Catálogo de sabores com preços reais e tag corrigida para "Ninho com Nutella"
+         */
+        const sabores = [
+            { id: 1, nome: "Geladinho de Amendoim", preco: 5.00 },
+            { id: 2, nome: "Geladinho de Morango", preco: 5.50 },
+            { id: 3, nome: "Geladinho de Côco", preco: 5.00 },
+            { id: 4, nome: "Geladinho de Maracujá", preco: 6.00 },
+            { id: 5, nome: "Geladinho de Goiaba", preco: 5.00 },
+            { id: 6, nome: "Geladinho de Abacate", preco: 5.50 },
+            { id: 7, nome: "Geladinho de Manga", preco: 5.50 },
+            { id: 8, nome: "Geladinho de Chocolate", preco: 6.50 },
+            { id: 9, nome: "Geladinho de Ninho com Nutella", preco: 7.50 }
+        ];
+
+        // Estado do carrinho: array de objetos { id, nome, preco, quantidade }
+        let carrinho = [];
+        let toastTimeout = null;
+
+        /**
+         * Formata um número para moeda brasileira (BRL)
+         */
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        /**
+         * Exibe uma pequena notificação visual no canto da tela
+         */
+        function mostrarNotificacao(mensagem) {
+            const toast = document.getElementById('toast');
+            toast.textContent = mensagem;
+            toast.classList.remove('hidden');
+            
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2000);
+        }
+
+        /**
+         * Renderiza os botões do cardápio na tela
+         */
+        function renderizarMenu() {
+            const menuContainer = document.getElementById('menu-sabores');
+            menuContainer.innerHTML = '';
+
+            sabores.forEach(sabor => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full bg-[#ff6b81] hover:bg-[#ee5253] active:translate-y-0 hover:-translate-y-0.5 text-white font-bold py-3.5 px-5 rounded-xl shadow-[0_4px_6px_rgba(255,107,129,0.2)] hover:shadow-[0_6px_12px_rgba(238,82,83,0.3)] transition-all duration-200 flex items-center justify-between cursor-pointer text-sm sm:text-base';
+                
+                btn.innerHTML = `
+                    <span class="text-left">${sabor.nome}</span>
+                    <span class="bg-white/20 px-3 py-1 rounded-lg text-sm font-extrabold shrink-0 ml-2">
+                        ${formatarMoeda(sabor.preco)}
+                    </span>
+                `;
+
+                btn.addEventListener('click', () => adicionarAoCarrinho(sabor.id));
+                menuContainer.appendChild(btn);
+            });
+        }
+
+        /**
+         * Adiciona um sabor ao carrinho ou incrementa sua quantidade se já existir
+         */
+        function adicionarAoCarrinho(id) {
+            const saborSelecionado = sabores.find(s => s.id === id);
+            if (!saborSelecionado) return;
+
+            const itemExistente = carrinho.find(item => item.id === id);
+            if (itemExistente) {
+                itemExistente.quantidade += 1;
+            } else {
+                carrinho.push({
+                    id: saborSelecionado.id,
+                    nome: saborSelecionado.nome,
+                    preco: saborSelecionado.preco,
+                    quantidade: 1
+                });
+            }
+
+            renderizarCarrinho();
+            mostrarNotificacao(`+1 ${saborSelecionado.nome}`);
+        }
+
+        /**
+         * Altera a quantidade (+1 ou -1) de um item no carrinho
+         */
+        function alterarQuantidade(id, delta) {
+            const index = carrinho.findIndex(item => item.id === id);
+            if (index === -1) return;
+
+            carrinho[index].quantidade += delta;
+
+            // Remove o item se a quantidade chegar a zero
+            if (carrinho[index].quantidade <= 0) {
+                carrinho.splice(index, 1);
+            }
+
+            renderizarCarrinho();
+        }
+
+        /**
+         * Remove completamente um sabor específico do carrinho
+         */
+        function removerItem(id) {
+            carrinho = carrinho.filter(item => item.id !== id);
+            renderizarCarrinho();
+        }
+
+        /**
+         * Esvazia todo o carrinho
+         */
+        function limparCarrinho() {
+            carrinho = [];
+            renderizarCarrinho();
+            mostrarNotificacao("Carrinho esvaziado.");
+        }
+
+        /**
+         * Atualiza a interface do carrinho e calcula o valor total
+         */
+        function renderizarCarrinho() {
+            const listaEl = document.getElementById('carrinho-itens');
+            const vazioEl = document.getElementById('carrinho-vazio');
+            const rodapeEl = document.getElementById('carrinho-rodape');
+            const btnLimpar = document.getElementById('btn-limpar');
+            const valorTotalEl = document.getElementById('valor-total');
+            const totalItensEl = document.getElementById('total-itens');
+
+            listaEl.innerHTML = '';
+
+            if (carrinho.length === 0) {
+                vazioEl.classList.remove('hidden');
+                rodapeEl.classList.add('hidden');
+                btnLimpar.classList.add('hidden');
+                return;
+            }
+
+            vazioEl.classList.add('hidden');
+            rodapeEl.classList.remove('hidden');
+            btnLimpar.classList.remove('hidden');
+
+            let somaTotal = 0;
+            let quantidadeTotal = 0;
+
+            carrinho.forEach(item => {
+                const subtotal = item.preco * item.quantidade;
+                somaTotal += subtotal;
+                quantidadeTotal += item.quantidade;
+
+                const cardItem = document.createElement('div');
+                cardItem.className = 'bg-pink-50/70 border border-pink-100 rounded-xl p-3 flex items-center justify-between gap-2 animate-fade-in';
+                
+                cardItem.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <p class="font-semibold text-sm text-[#4a3b3b] truncate">${item.nome}</p>
+                        <p class="text-xs text-gray-500">
+                            ${formatarMoeda(item.preco)} un. • <strong class="text-[#d63384]">${formatarMoeda(subtotal)}</strong>
+                        </p>
+                    </div>
+                    
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button 
+                            onclick="alterarQuantidade(${item.id}, -1)" 
+                            aria-label="Diminuir quantidade"
+                            class="w-7 h-7 rounded-lg bg-white border border-pink-200 text-[#d63384] font-bold hover:bg-pink-100 flex items-center justify-center transition-colors cursor-pointer">
+                            -
+                        </button>
+                        <span class="w-6 text-center text-sm font-bold text-gray-700">${item.quantidade}</span>
+                        <button 
+                            onclick="alterarQuantidade(${item.id}, 1)" 
+                            aria-label="Aumentar quantidade"
+                            class="w-7 h-7 rounded-lg bg-white border border-pink-200 text-[#d63384] font-bold hover:bg-pink-100 flex items-center justify-center transition-colors cursor-pointer">
+                            +
+                        </button>
+                        <button 
+                            onclick="removerItem(${item.id})" 
+                            title="Remover item"
+                            aria-label="Remover item"
+                            class="ml-1 w-7 h-7 rounded-lg text-rose-400 hover:text-rose-600 hover:bg-rose-100 flex items-center justify-center transition-colors cursor-pointer">
+                            🗑️
+                        </button>
+                    </div>
+                `;
+
+                listaEl.appendChild(cardItem);
+            });
+
+            totalItensEl.textContent = `${quantidadeTotal} ${quantidadeTotal === 1 ? 'unidade' : 'unidades'}`;
+            valorTotalEl.textContent = formatarMoeda(somaTotal);
+        }
+
+        /**
+         * Abre o modal com o resumo final do pedido
+         */
+        function finalizarPedido() {
+            if (carrinho.length === 0) return;
+
+            const modal = document.getElementById('modal-resumo');
+            const resumoLista = document.getElementById('resumo-lista');
+            const resumoTotal = document.getElementById('resumo-total');
+
+            resumoLista.innerHTML = '';
+            let somaFinal = 0;
+
+            carrinho.forEach(item => {
+                const subtotal = item.preco * item.quantidade;
+                somaFinal += subtotal;
+
+                const linha = document.createElement('div');
+                linha.className = 'flex justify-between items-center';
+                linha.innerHTML = `
+                    <span><strong>${item.quantidade}x</strong> ${item.nome}</span>
+                    <span class="font-semibold">${formatarMoeda(subtotal)}</span>
+                `;
+                resumoLista.appendChild(linha);
+            });
+
+            resumoTotal.textContent = formatarMoeda(somaFinal);
+            modal.classList.remove('hidden');
+        }
+
+        /**
+         * Fecha o modal e reseta o carrinho para uma nova compra
+         */
+        function fecharModalENovoPedido() {
+            document.getElementById('modal-resumo').classList.add('hidden');
+            carrinho = [];
+            renderizarCarrinho();
+        }
+
+        // Inicializa o cardápio ao carregar a página
+        window.onload = function() {
+            renderizarMenu();
+            renderizarCarrinho();
+        };
+    </script>
+</body>
+</html>
